@@ -3,6 +3,12 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: A tag that was pushed before this workflow could release it, such as v0.1.1
+        required: true
+        type: string
 
 concurrency:
   group: release
@@ -16,20 +22,35 @@ jobs:
       contents: write
       id-token: write
 
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.RELEASE_TAG }}
 
       - name: Set up Vite+
         uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
         with:
-          node-version: "22"
+          node-version: "24"
           cache: true
+
+      - name: The npm next to node must be 11.5.1 or later, which trusted publishing needs
+        run: |
+          npm="$(node -p "require('node:path').dirname(process.execPath)")/npm"
+          used="$("$npm" --version)"
+          echo "node $(node --version), npm $used"
+          if [ "$(printf '%s\n%s\n' "11.5.1" "$used" | sort -V | head -n 1)" != "11.5.1" ]; then
+            echo "npm $used cannot publish through a trusted publisher. Node 22 ships npm 10." >&2
+            exit 1
+          fi
 
       - name: The tag must name the version in package.json
         run: |
           version="$(node -p "require('./package.json').version")"
-          test "$GITHUB_REF_NAME" = "v$version"
+          test "$RELEASE_TAG" = "v$version"
 
       - name: Format, lint and type-check
         run: vp check
@@ -57,10 +78,7 @@ jobs:
 
       - name: GitHub release
         run: |
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release edit "$GITHUB_REF_NAME" --generate-notes
-          else
-            gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag
-          fi
+          gh release view "$RELEASE_TAG" >/dev/null 2>&1 \
+            || gh release create "$RELEASE_TAG" --generate-notes --verify-tag
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
