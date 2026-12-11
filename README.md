@@ -12,8 +12,6 @@ The package is made by a deploybase customer. It is not made by deploybase.
 
 ## Install
 
-**Not on npm yet.** The command is the one to use from the first release on.
-
 ```sh
 npm install unstorage-driver-deploybase-kv
 ```
