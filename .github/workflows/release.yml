@@ -73,8 +73,16 @@ jobs:
           fi
 
       - name: Publish to npm, with provenance and through the trusted publisher
+        id: publish
         run: vp pm publish --access public --no-git-checks --provenance
         if: steps.on-npm.outputs.published != 'true'
+
+      - name: Say what a refused publish means
+        if: failure() && steps.publish.conclusion == 'failure'
+        run: |
+          echo "If the log above says 'OIDC permission denied for this action', the trusted publisher of this package on npm does not allow publishing directly." >&2
+          echo "npm gives a new trusted publisher staging only, and a connection cannot be edited." >&2
+          echo "On npmjs.com, in the package's settings, delete the connection and create it again with publishing allowed. Then run this workflow again." >&2
 
       - name: GitHub release
         run: |

@@ -58,6 +58,7 @@ An unstorage driver for deploybase KV. It gives `useStorage()` in Nitro and in N
 - A push of a tag `v<version>`, with that version in `package.json`, runs `.github/workflows/release.yml`. It runs the gate, publishes with `vp pm publish --provenance` through npm's trusted publishing, and creates the GitHub release. There is no npm token, and none is needed.
 - The release job runs on Node 24, where CI runs on 22. pnpm's publish hands the tarball to the npm that sits next to the running node, and trusted publishing needs npm 11.5.1 or later. Node 22 ships npm 10.9.9, which asks for a login instead: that failed the first release from a tag, on 2026-12-11. A step refuses an older npm by name.
 - A tag that was pushed before a fix to the workflow is released by running the workflow by hand from `main`, with the tag as its input.
+- On npm, the trusted publisher of this package has to allow publishing directly. npm gives a trusted publisher created after 2026-09-03 staging only, and a publish from CI then fails with `OIDC permission denied for this action`: that happened on 2026-12-11. A connection cannot be edited. On npmjs.com it has to be deleted and created again, with publishing allowed.
 - The actions in both workflows are pinned to a commit, with the version in a comment. Keep it so when updating one.
 - The npm CLI does not run in this directory at all, not even `npm view`: the scaffold declares pnpm as the package manager, and npm enforces that. Use `vp pm`, or pnpm. On a tarball built here, the npm CLI works from another directory.
 
