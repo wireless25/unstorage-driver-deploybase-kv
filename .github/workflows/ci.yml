@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        unstorage: ["^1.17.6", "2.0.0-beta.0"]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Vite+
+        uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
+        with:
+          node-version: "22"
+          cache: true
+
+      - name: Use the other unstorage line
+        if: matrix.unstorage != '^1.17.6'
+        run: vp add -D unstorage@${{ matrix.unstorage }}
+
+      - name: Format, lint and type-check
+        run: vp check
+
+      - name: Test
+        run: vp test
+
+      - name: Build
+        run: vp pack

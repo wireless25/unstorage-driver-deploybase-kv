@@ -1,0 +1,67 @@
+{
+  "name": "unstorage-driver-deploybase-kv",
+  "version": "0.1.0",
+  "description": "unstorage driver for deploybase KV, the key-value store of deploybase functions",
+  "keywords": [
+    "deploybase",
+    "key-value",
+    "kv",
+    "nitro",
+    "nuxt",
+    "unstorage",
+    "unstorage-driver"
+  ],
+  "homepage": "https://github.com/wireless25/unstorage-driver-deploybase-kv#readme",
+  "bugs": {
+    "url": "https://github.com/wireless25/unstorage-driver-deploybase-kv/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wireless25/unstorage-driver-deploybase-kv.git"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.mjs",
+    "./memory": "./dist/memory.mjs",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "dev": "vp pack --watch",
+    "test": "vp test",
+    "check": "vp check",
+    "prepublishOnly": "vp run build",
+    "prepare": "vp config"
+  },
+  "dependencies": {
+    "@deploybase/kv": "^0.2.0"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/core": "^0.18.5",
+    "@types/node": "^22.20.8",
+    "publint": "^0.3.25",
+    "typescript": "^7.0.2",
+    "unstorage": "^1.17.6",
+    "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "unstorage": "^1.17.0 || ^2.0.0-beta.0"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "10.33.2",
+      "onFail": "download"
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
