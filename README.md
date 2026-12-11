@@ -118,7 +118,7 @@ The tests also have to pass with `unstorage@2.0.0-beta.0` in place of 1.x. CI ru
 
 ## Releasing
 
-Push a tag that names the version in `package.json`, such as `v0.1.1`. [.github/workflows/release.yml](./.github/workflows/release.yml) then runs the gate, publishes to npm through a trusted publisher, with provenance and without any npm token, and creates the GitHub release. A version that is on npm already is not published again. A tag that was pushed before a fix to the workflow can be released by hand: run the workflow from `main` and give the tag as its input.
+Push a tag that names the version in `package.json`, such as `v0.1.3`. [.github/workflows/release.yml](./.github/workflows/release.yml) then runs the gate, publishes to npm through a trusted publisher, with provenance and without any npm token, and creates the GitHub release. A version that is on npm already is not published again. When npm's transparency log fails, the run tries once more. A tag that was pushed before a fix to the workflow can be released by hand: run the workflow from `main` and give the tag as its input.
 
 ## License
 
